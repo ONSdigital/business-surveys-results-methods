@@ -106,11 +106,21 @@ def impute_missing_value(
     if adjusted:
         df = adjust_for_zeroes(df, current_value)
 
-    # Use the adjusted median to impute missing values
+    # Use the median to impute missing values
     df.loc[df[current_value].isna(), "imputed_value"] = df[prev_value] * df["median"]
 
     # Count number of rows usable for imputation in each group, if less than 3 we can't impute
-    group_count = df.groupby(["imp_class", "question"])[current_value].transform("count")
+    # TODO Need to change this so 3 non-NaN values of growth_rate are required to imputed; this
+    # covers both the case where there's no prev_value (since the division results in NaN) and where
+    # the prev_value = 0 (since we set these to NaN when calculating growth rates).
+    # TODO So count the number of rows in the group where growth_rate.isna() == FALSE
+    # group_count = df.groupby(["imp_class", "question"])[current_value].transform("count")
+    group_count = (
+        df.groupby(["imp_class", "question"])
+        .filter(lambda x: x > 0)[current_value]
+        .transform("count")
+    )
+
     df.loc[group_count < 3, "imputed_value"] = None
 
     # Drop columns used for calculation unless we need them for QA

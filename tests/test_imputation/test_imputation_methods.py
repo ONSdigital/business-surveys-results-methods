@@ -193,8 +193,8 @@ def input_div_by_zero_df():
         [
             ("col_a",  "col_b",),
             (   1.0,      1,),
-            (  10.0,      2,),
-            ( 100.0,      3,),
+            (  10.0,      None,),
+            ( 100.0,      None,),
             (1000.0,      0,),
         ]
     )
@@ -220,4 +220,5 @@ def test_calc_growth_rate(
 ):
     """Test that growth rates are calculated handling division by zero correctly."""
     result_df = calc_growth_rate(input_div_by_zero_df, "col_a", "col_b")
+    print(result_df)
     assert_frame_equal(result_df, expected_div_by_zero_df )
