@@ -6,11 +6,11 @@ authors = [
     {name = "Reproducible Data Science and Analysis, ONS", email = "RDSA.Support@ons.gov.uk"},
 ]
 readme = "README.md"
-requires-python = ">=3.11,<3.12"
+requires-python = ">=3.14"
 
 dependencies = [
     "black>=26.5.0",
-    "pandas==2.1.4",
+    "pandas>=3.1.1",
     "tomli>=2.5.0",
 ]
 
