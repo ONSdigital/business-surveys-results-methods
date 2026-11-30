@@ -284,7 +284,7 @@ def _check_columns(df: pd.DataFrame, cols_list: list[str], question_col: str = "
     ------
     TypeError
         If one or more specified column names are not strings.
-    Exception
+    ValueError
         If one or more specified columns are not present in the dataframe.
     """
     not_strings = [col_name for col_name in cols_list if not isinstance(col_name, str)]
@@ -297,7 +297,7 @@ def _check_columns(df: pd.DataFrame, cols_list: list[str], question_col: str = "
     missing = [col_name for col_name in cols_list if col_name not in df.columns]
     if missing:
         msg = f"Specified column(s): {', '.join(missing)} must exist in the dataframe."
-        raise Exception(msg)
+        raise ValueError(msg)
 
 
 def _check_question_columns(
@@ -318,7 +318,7 @@ def _check_question_columns(
     ------
     TypeError
         If one or more specified column names are not strings.
-    Exception
+    ValueError
         If one or more specified columns are not present in the dataframe.
     """
     not_strings = [col_name for col_name in cols_list if not isinstance(col_name, str)]
@@ -332,4 +332,4 @@ def _check_question_columns(
     missing = [col_name for col_name in cols_list if col_name not in question_names]
     if missing:
         msg = f"Specified column(s): {', '.join(missing)} must exist in the question column."
-        raise Exception(msg)
+        raise ValueError(msg)

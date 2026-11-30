@@ -108,7 +108,7 @@ def test_apply_a_weight_only(input_df, expected_a_only_df):
 def test_apply_weights_invalid_column(input_df):
     """Raise an error for a column that does not exist."""
     with pytest.raises(
-        Exception,
+        ValueError,
         match=r"Specified column\(s\): invalid_column must exist in the question column.",
     ):
         apply_weights(
@@ -124,7 +124,7 @@ def test_apply_weights_invalid_column(input_df):
 def test_apply_weights_invalid_g_weight_column(input_df):
     """Raise an error when a g-weight question does not exist."""
     with pytest.raises(
-        Exception,
+        ValueError,
         match=r"Specified column\(s\): invalid_column must exist in the question column.",
     ):
         apply_weights(
@@ -143,7 +143,7 @@ def test_apply_weights_validates_custom_question_column(input_df):
     df = input_df.rename(columns={"question": "measure"})
 
     with pytest.raises(
-        Exception,
+        ValueError,
         match=r"Specified column\(s\): invalid_column must exist in the question column.",
     ):
         apply_weights(

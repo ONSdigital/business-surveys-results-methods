@@ -107,15 +107,17 @@ def run_estimation(
         g_wgt_band_col is not None and aux_col is not None and univ_aux_col is not None
     ):
         condition = weighted_df[g_wgt_type_col] != no_g_wgt_indicator
-        df_calc_g_wgt = weighted_df.copy().loc[condition]
-        df_no_g_wgt = weighted_df.copy().loc[~condition]
-        df_no_g_wgt["g_weight"] = 1.0
+        weighted_df["g_weight"] = 1.0
 
         df_calc_g_wgt = calculate_g_weights(
-            df_calc_g_wgt, g_wgt_band_col, aux_col, univ_aux_col, question_col
+            weighted_df.loc[condition], g_wgt_band_col, aux_col, univ_aux_col, question_col
         )
 
-        weighted_df = pd.concat([df_calc_g_wgt, df_no_g_wgt], ignore_index=True)
+        weighted_df.loc[condition, "g_weight"] = df_calc_g_wgt["g_weight"]
+        weighted_df.loc[condition, f"{aux_col}_sum"] = df_calc_g_wgt[f"{aux_col}_sum"]
+
+    else:
+        df_calc_g_wgt = weighted_df.copy()
 
     # Create a QA dataframe
     qa_frame = create_weights_qa_df(
