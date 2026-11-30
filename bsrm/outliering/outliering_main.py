@@ -106,7 +106,7 @@ def detect_outlier(
 
     ratio_df[aux_col] = pd.to_numeric(ratio_df[aux_col], errors="raise")
 
-    ratio_df = ratio_df.groupby(question_no_col, group_keys=False).apply(
+    ratio_df = ratio_df.groupby(question_no_col)[ratio_df.columns.to_list()].apply(
         apply_winsorise_ratio,
         calibration_group_col=calibration_group_col,
         aux_col=aux_col,
@@ -116,7 +116,9 @@ def detect_outlier(
         l_values_col=l_values_col,
     )
 
-    expansion_df = expansion_df.groupby(question_no_col, group_keys=False).apply(
+    expansion_df = expansion_df.groupby(question_no_col, group_keys=False, as_index=False)[
+        expansion_df.columns.to_list()
+    ].apply(
         apply_winsorise_expansion,
         strata_col=strata_col,
         target_col=target_col,
