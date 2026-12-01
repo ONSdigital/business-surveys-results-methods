@@ -46,7 +46,6 @@ def run_estimation(
     a_wgt_band_col: str,
     g_wgt_band_col: str | None,
     ru_col: str,
-    question_col: str,
     univ_count_col: str,
     aux_col: str | None = None,
     univ_aux_col: str | None = None,
@@ -101,16 +100,19 @@ def run_estimation(
     )
 
     # calculate the weights
-    weighted_df = calculate_a_weights(df, a_wgt_band_col, ru_col, univ_count_col, question_col)
+    weighted_df = calculate_a_weights(df, a_wgt_band_col, ru_col, univ_count_col)
 
     if incl_g_wts and (
-        g_wgt_band_col is not None and aux_col is not None and univ_aux_col is not None
+        g_wgt_band_col is not None
+        and aux_col is not None
+        and univ_aux_col is not None
+        and g_wgt_type_col is not None
     ):
         condition = weighted_df[g_wgt_type_col] != no_g_wgt_indicator
         weighted_df["g_weight"] = 1.0
 
         df_calc_g_wgt = calculate_g_weights(
-            weighted_df.loc[condition], g_wgt_band_col, aux_col, univ_aux_col, question_col
+            weighted_df.loc[condition], g_wgt_band_col, aux_col, univ_aux_col, g_wgt_type_col
         )
 
         weighted_df.loc[condition, "g_weight"] = df_calc_g_wgt["g_weight"]
@@ -159,7 +161,6 @@ if __name__ == "__main__":
         a_wgt_band_col=config["a_wgt_band_col"],
         g_wgt_band_col=config["g_wgt_band_col"],
         ru_col=config["ru_col"],
-        question_col=config["question_col"],
         univ_count_col=config["univ_count_col"],
         aux_col=config["aux_col"],
         univ_aux_col=config["univ_aux_col"],

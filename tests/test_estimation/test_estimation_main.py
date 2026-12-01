@@ -413,7 +413,6 @@ def test_run_estimation(
         a_wgt_band_col="a_wt_band",
         g_wgt_band_col="g_wt_band",
         ru_col="ruref",
-        question_col="question",
         univ_count_col="N",
         aux_col="aux_var",
         univ_aux_col="uni_aux_var",
