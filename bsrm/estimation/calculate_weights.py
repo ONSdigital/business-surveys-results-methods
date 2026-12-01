@@ -162,10 +162,6 @@ def create_weights_qa_df(
     pd.DataFrame
         A QA dataframe summarizing the weight calculation for each stratum and calibration group.
     """
-    qa_cols_list = [a_wgt_band_col, univ_count_col, "n", "a_weight"]
-
-    qa_df = df[qa_cols_list].groupby(a_wgt_band_col).first().reset_index()
-
     if incl_g_wts:
         # find the descriptions of the various aux variables
         g_wgt_type_list = df[g_wgt_type_col].unique().tolist()
@@ -183,6 +179,10 @@ def create_weights_qa_df(
                 qa_df_temp[new_cols], on=[a_wgt_band_col, g_wgt_band_col], how="left"
             )
 
+    else:
+        qa_cols_list = [a_wgt_band_col, univ_count_col, "n", "a_weight"]
+        qa_df = df[qa_cols_list].groupby(a_wgt_band_col).first().reset_index()
+
     return qa_df
 
 
@@ -191,7 +191,6 @@ def calculate_a_weights(
     a_wgt_band_col: str,
     ru_col: str,
     univ_count_col: str,
-    question_col: str,
 ) -> pd.DataFrame:
     """Calculate the 'a' weight for each stratum in the data.
 
@@ -205,8 +204,6 @@ def calculate_a_weights(
         The name of the column containing reference unit data.
     univ_count_col : str
         The name of the column containing the total number of reporting units in the stratum.
-    question_col : str
-        The name of the column containing the question identifier.
 
     Returns
     -------
@@ -215,9 +212,7 @@ def calculate_a_weights(
     input_columns = df.columns.tolist()
     df = df.copy()
     df["a_weight"] = 1.0
-    df = df.groupby([question_col, a_wgt_band_col], group_keys=False).apply(
-        a_weight, ru_col, univ_count_col
-    )
+    df = df.groupby(a_wgt_band_col, group_keys=False).apply(a_weight, ru_col, univ_count_col)
 
     added_columns = [column for column in df.columns if column not in input_columns]
     return df[input_columns + added_columns]
@@ -228,7 +223,7 @@ def calculate_g_weights(
     g_wgt_col: str,
     aux_col: str,
     univ_aux_col: str,
-    question_col: str,
+    g_wgt_type_col: str,
 ) -> pd.DataFrame:
     """Calculate the g-weight for each calibration group in the data.
 
@@ -242,8 +237,8 @@ def calculate_g_weights(
         The name of the column containing auxiliary data.
     univ_aux_col : str
         The name of the column containing the universe auxiliary total for each calibration group.
-    question_col : str
-        The name of the column containing the question identifier.
+    g_wgt_type_col : str
+        The name of the column containing the g weight type for each reference unit.
 
     Returns
     -------
@@ -254,7 +249,7 @@ def calculate_g_weights(
 
     df["g_weight"] = 1.0
 
-    df = df.groupby([question_col, g_wgt_col], group_keys=False).apply(
+    df = df.groupby([g_wgt_col, g_wgt_type_col], group_keys=False).apply(
         g_weight, aux_col, univ_aux_col
     )
 
