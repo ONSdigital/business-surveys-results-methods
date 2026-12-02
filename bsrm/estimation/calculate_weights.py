@@ -212,7 +212,9 @@ def calculate_a_weights(
     input_columns = df.columns.tolist()
     df = df.copy()
     df["a_weight"] = 1.0
-    df = df.groupby(a_wgt_band_col, group_keys=False).apply(a_weight, ru_col, univ_count_col)
+    df = df.groupby([a_wgt_band_col], group_keys=False)[df.columns.to_list()].apply(
+        a_weight, ru_col, univ_count_col
+    )
 
     added_columns = [column for column in df.columns if column not in input_columns]
     return df[input_columns + added_columns]
@@ -249,7 +251,7 @@ def calculate_g_weights(
 
     df["g_weight"] = 1.0
 
-    df = df.groupby([g_wgt_col, g_wgt_type_col], group_keys=False).apply(
+    df = df.groupby([g_wgt_col, g_wgt_type_col], group_keys=False)[df.columns.to_list()].apply(
         g_weight, aux_col, univ_aux_col
     )
 
