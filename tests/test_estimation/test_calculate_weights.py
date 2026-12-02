@@ -112,7 +112,6 @@ def test_calculate_a_weights(input_data, expected_a_weights_df):
         a_wgt_band_col="a_wt_band",
         ru_col="ruref",
         univ_count_col="N",
-        question_col="question",
     )
     assert_frame_equal(result, expected_a_weights_df, check_like=True, check_dtype=False, rtol=1e-6)
 
@@ -120,7 +119,7 @@ def test_calculate_a_weights(input_data, expected_a_weights_df):
 def test_calculate_g_weights(expected_a_weights_df, expected_g_weights_df):
     """Test that the g weights are calculated correctly."""
     result = calculate_g_weights(
-        expected_a_weights_df, "g_wt_band", "aux_var", "aux_var_sum", "question"
+        expected_a_weights_df, "g_wt_band", "aux_var", "aux_var_sum", "g_wgt_type"
     )
     assert_frame_equal(result.round(3), expected_g_weights_df, check_like=True, check_dtype=False, rtol=1e-6)
 
