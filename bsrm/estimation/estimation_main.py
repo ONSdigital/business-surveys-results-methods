@@ -98,9 +98,17 @@ def run_estimation(
         incl_g_wts,
         g_wgt_type_col,
     )
+    # de-duplicate the dataframe - needed as we have repeats of the rows for each question
+    wanted_cols = [ru_col, a_wgt_band_col, univ_count_col]
+    if incl_g_wts:
+        extra_cols = [g_wgt_band_col, aux_col, univ_aux_col, g_wgt_type_col]
+        wanted_cols += [col for col in extra_cols if col is not None]
+
+    prepared_df = df.copy()[wanted_cols]
+    prepared_df = prepared_df.drop_duplicates()
 
     # calculate the weights
-    weighted_df = calculate_a_weights(df, a_wgt_band_col, ru_col, univ_count_col)
+    weighted_df = calculate_a_weights(prepared_df, a_wgt_band_col, ru_col, univ_count_col)
 
     if incl_g_wts and (
         g_wgt_band_col is not None
@@ -130,6 +138,19 @@ def run_estimation(
         incl_g_wts,
         g_wgt_type_col,
     )
+
+    # finally join the extra columns from the weighted dataframe to the original
+    extra_cols_to_join = [col for col in weighted_df.columns if col not in df.columns]
+    weighted_df = df.merge(
+        weighted_df[extra_cols_to_join + [ru_col, g_wgt_type_col]],
+        on=[ru_col, g_wgt_type_col],
+        how="left",
+    )
+
+    # fill nulls in a_weight and g_weight with 1.0
+    weighted_df["a_weight"] = weighted_df["a_weight"].fillna(1.0)
+    weighted_df["g_weight"] = weighted_df["g_weight"].fillna(1.0)
+
     return weighted_df, qa_frame
 
 
