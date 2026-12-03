@@ -504,8 +504,8 @@ def main(config: TestConfig) -> None:
 
 if __name__ == "__main__":
     config = TestConfig(
-        csv_directory="Q:/IABS project/Test data/estimation_tests/expected_output_non_python",
-        output_directory="Q:/IABS project/Test data/estimation_tests/expected_output_non_python",
+        csv_directory="Q:/IABS project/Test data/estimation_tests/expected_output_non_python_v3",
+        output_directory="Q:/IABS project/Test data/estimation_tests/expected_output_non_python_v3",
         # output_directory="H:/Desktop/IABSCSV",
         input_files=[
             "estimation_component_test_input.csv",
