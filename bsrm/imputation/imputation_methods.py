@@ -80,6 +80,8 @@ def impute_missing_value(
 ) -> pd.DataFrame:
     """Impute missing responses from previous year data via the median of ratios.
 
+    NB: We assume that the input is already
+
     Parameters
     ----------
     df : pd.DataFrame
