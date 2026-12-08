@@ -8,6 +8,8 @@ This script acts as a runner for the estimation functions to be run in sequence.
 NOTE: This code now expects the question values are in a single column with a corresponding
 column for the question number. The same holds for the auxiliary variables.
 
+NOTE: This code also assumes we are calculating g-weights.
+
 EXAMPLE INPUT:
 
 "reference" | "question" | "value" | "aux_var" | "aux_var_type" |
@@ -44,14 +46,13 @@ EstMainLogger = logging.getLogger(__name__)
 def run_estimation(
     df: pd.DataFrame,
     a_wgt_band_col: str,
-    g_wgt_band_col: str | None,
+    g_wgt_band_col: str,
     ru_col: str,
     univ_count_col: str,
-    aux_col: str | None = None,
-    univ_aux_col: str | None = None,
-    incl_g_wts: bool = True,
-    g_wgt_type_col: str | None = None,
-    no_g_wgt_indicator: str | None = None,
+    aux_col: str,
+    univ_aux_col: str,
+    g_wgt_type_col: str,
+    no_g_wgt_indicator: str,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
     Run the estimation module.
@@ -62,21 +63,19 @@ def run_estimation(
         The survey data where estimation will be applied.
     a_wgt_band_col: str
         The name of the column representing the a weight band (strata).
-    g_wgt_band_col: str | None
+    g_wgt_band_col: str
         The name of the column representing the g weight band (if applicable).
     ru_col: str
         The name of the column representing the reference unit.
     univ_count_col: str
         The name of the column representing the universe count.
-    aux_col: str | None
+    aux_col: str
         The name of the column representing the auxiliary variable.
-    univ_aux_col: str | None
+    univ_aux_col: str
         The name of the column representing the universe auxiliary variable.
-    incl_g_wts: bool
-        Whether to include g weights in the calculation.
-    g_wgt_type_col: str | None
+    g_wgt_type_col: str
         The name of the column specifying the type of g weight for each reference unit.
-    no_g_wgt_indicator: str | None
+    no_g_wgt_indicator: str
         The column value indicating no g weights should be applied for a reference unit.
 
     Returns
@@ -95,31 +94,28 @@ def run_estimation(
         g_wgt_band_col,
         aux_col,
         univ_aux_col,
-        incl_g_wts,
         g_wgt_type_col,
     )
+    # de-duplicate the dataframe - needed as we have repeats of the rows for each question
+    original_df = df.copy()
+    wanted_cols = [ru_col, a_wgt_band_col, g_wgt_band_col, univ_count_col, aux_col, univ_aux_col]
+    wanted_cols.append(g_wgt_type_col)
+
+    prepared_df = df[wanted_cols].copy()
+    prepared_df = prepared_df.drop_duplicates()
 
     # calculate the weights
-    weighted_df = calculate_a_weights(df, a_wgt_band_col, ru_col, univ_count_col)
+    weighted_df = calculate_a_weights(prepared_df, a_wgt_band_col, ru_col, univ_count_col)
 
-    if incl_g_wts and (
-        g_wgt_band_col is not None
-        and aux_col is not None
-        and univ_aux_col is not None
-        and g_wgt_type_col is not None
-    ):
-        condition = weighted_df[g_wgt_type_col] != no_g_wgt_indicator
-        weighted_df["g_weight"] = 1.0
+    condition = weighted_df[g_wgt_type_col] != no_g_wgt_indicator
+    weighted_df["g_weight"] = 1.0
 
-        df_calc_g_wgt = calculate_g_weights(
-            weighted_df.loc[condition], g_wgt_band_col, aux_col, univ_aux_col, g_wgt_type_col
-        )
+    df_calc_g_wgt = calculate_g_weights(
+        weighted_df.loc[condition], g_wgt_band_col, aux_col, univ_aux_col, g_wgt_type_col
+    )
 
-        weighted_df.loc[condition, "g_weight"] = df_calc_g_wgt["g_weight"]
-        weighted_df.loc[condition, f"{aux_col}_sum"] = df_calc_g_wgt[f"{aux_col}_sum"]
-
-    else:
-        df_calc_g_wgt = weighted_df.copy()
+    weighted_df.loc[condition, "g_weight"] = df_calc_g_wgt["g_weight"]
+    weighted_df.loc[condition, f"{aux_col}_sum"] = df_calc_g_wgt[f"{aux_col}_sum"]
 
     # Create a QA dataframe
     qa_frame = create_weights_qa_df(
@@ -127,9 +123,23 @@ def run_estimation(
         univ_count_col,
         a_wgt_band_col,
         g_wgt_band_col,
-        incl_g_wts,
+        True,
         g_wgt_type_col,
     )
+
+    # finally join the extra columns from the weighted dataframe to the original
+    cols_to_join = [ru_col, "n", "a_weight", "g_weight", f"{aux_col}_sum", g_wgt_type_col]
+
+    weighted_df = original_df.merge(
+        weighted_df[cols_to_join],
+        on=[ru_col, g_wgt_type_col],
+        how="left",
+    )
+
+    # fill nulls in a_weight and g_weight with 1.0
+    weighted_df["a_weight"] = weighted_df["a_weight"].fillna(1.0)
+    weighted_df["g_weight"] = weighted_df["g_weight"].fillna(1.0)
+
     return weighted_df, qa_frame
 
 

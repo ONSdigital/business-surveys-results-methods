@@ -77,11 +77,10 @@ def validate_run_estimation_input(
     a_wgt_band_col: str,
     ru_col: str,
     univ_count_col: str,
-    g_wgt_band_col: str | None = None,
-    aux_col: str | None = None,
-    univ_aux_col: str | None = None,
-    incl_g_wts: bool = True,
-    g_wgt_type_col: str | None = None,
+    g_wgt_band_col: str,
+    aux_col: str,
+    univ_aux_col: str,
+    g_wgt_type_col: str,
 ) -> None:
     """
     Validate the inputs for run_estimation.
@@ -96,15 +95,13 @@ def validate_run_estimation_input(
         The column representing the reference unit.
     univ_count_col: str
         The column representing the universe count.
-    g_wgt_band_col: str | None
+    g_wgt_band_col:str
         The column representing the g weight band (if applicable).
-    aux_col: str | None
+    aux_col:str
         The column representing the auxiliary variable.
-    univ_aux_col: str | None
+    univ_aux_col:str
         The column representing the universe auxiliary variable.
-    incl_g_wts: bool
-        Whether to include g weights in the calculation.
-    g_wgt_type_col: str | None
+    g_wgt_type_col:str
         The column specifying the type of g weight for each reference unit.
 
     Raises
@@ -120,14 +117,7 @@ def validate_run_estimation_input(
         msg = "Specified value for data must be a Pandas DataFrame."
         raise TypeError(msg)
 
-    if not isinstance(incl_g_wts, bool):
-        msg = "Specified value for incl_g_wts must be a Boolean."
-        raise TypeError(msg)
-
     _check_columns(df, [a_wgt_band_col, ru_col, univ_count_col])
-
-    if not incl_g_wts:
-        return
 
     if g_wgt_band_col is None or aux_col is None or univ_aux_col is None or g_wgt_type_col is None:
         msg = "G weights cannot be calculated due to missing columns."
@@ -139,7 +129,7 @@ def validate_run_estimation_input(
 def validate_apply_weights_input(
     df: pd.DataFrame,
     a_weight_columns: list[str],
-    g_weight_columns: list[str] | None,
+    g_weight_columns: list[str],
     calc_g_weight: bool = False,
     round_val: int = 4,
     question_col: str = "question",
@@ -153,7 +143,7 @@ def validate_apply_weights_input(
         The survey data where weights will be applied.
     a_weight_columns: list[str]
         The columns to which a weights will be applied.
-    g_weight_columns: list[str] | None
+    g_weight_columns: list[str]
         The columns to which g weights will be applied.
     calc_g_weight: bool
         Whether to include g weights in the calculation.
@@ -204,7 +194,7 @@ def validate_apply_weights_input(
 def _validate_weights(
     df: pd.DataFrame,
     a_weight_columns: list[str],
-    g_weight_columns: list[str] | None,
+    g_weight_columns: list[str],
     question_col: str,
 ) -> None:
     """
@@ -216,7 +206,7 @@ def _validate_weights(
         The survey data where weights will be applied.
     a_weight_columns: list[str]
         The columns to which a weights will be applied.
-    g_weight_columns: list[str] | None
+    g_weight_columns: list[str]
         The columns to which g weights will be applied.
     question_col: str
         The column containing the question identifiers.
