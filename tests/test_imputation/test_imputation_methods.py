@@ -52,9 +52,9 @@ def input_prev_df():
 
             # This group does not have enough members with both periods for valid imputation so
             # imputed_value should be None
-            # (    "9",           3,       "Q1",     123,          321,),
-            # (   "10",           3,       "Q1",     456,          654,),
-            # (   "11",           3,       "Q1",    None,          987,),
+            (    "9",       "Q1",     123,          321,        True,      9999,         999,         99,   0.383177570,              9999,  "prev_year",           2),
+            (   "10",       "Q1",     456,          654,        True,      9999,         999,         99,   0.697247706,              9999,  "prev_year",           2),
+            (   "11",       "Q1",    None,          987,        True,      9999,         999,         99,          None,              9999,  "prev_year",           2),
         ]
     )
 
@@ -97,6 +97,12 @@ def expected_prev_df():
             (    "8",       "Q1",     789,          689,        True,      5678,         567,         56,   1.145137881,              5678,  "prev_year",           3,           None,),
             (    "8",       "Q2",     456,          356,        True,      5678,         567,         56,   1.280898876,              5678,  "prev_year",           3,           None,),
             (    "8",       "Q3",    None,           23,        True,      5678,         567,         56,          None,              5678,  "prev_year",           3,    25.66512167,),
+
+            # This group does not have enough members with both periods for valid imputation so
+            # imputed_value should be None
+            (    "9",       "Q1",     123,          321,        True,      9999,         999,         99,   0.383177570,              9999,  "prev_year",           2,           None,),
+            (   "10",       "Q1",     456,          654,        True,      9999,         999,         99,   0.697247706,              9999,  "prev_year",           2,           None,),
+            (   "11",       "Q1",    None,          987,        True,      9999,         999,         99,          None,              9999,  "prev_year",           2,           None,),
         ]
     )
 

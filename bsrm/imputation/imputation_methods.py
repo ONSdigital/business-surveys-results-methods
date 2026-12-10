@@ -80,8 +80,9 @@ def impute_missing_value(
     if adjusted:
         df = adjust_for_zeroes(df, current_value)
 
-    # Use the median to impute missing values
-    df.loc[df[current_value].isna(), "imputed_value"] = df[prev_value] * df["median"]
+    # Use the median to impute missing values where this imputation method is valid
+    cond = df[current_value].isna() & (df["imp_type"] == "prev_year") & (df["num_valid"] >= 3)
+    df.loc[cond, "imputed_value"] = df[prev_value] * df["median"]
 
     # Drop columns used for calculation unless we need them for QA
     if not keep_qa_cols:
