@@ -9,33 +9,6 @@ import pandas as pd
 SERIES_ALL_TRUE = pd.Series(True)
 
 
-def impute_capex(
-    group: pd.DataFrame,
-    sector: str,
-) -> pd.DataFrame:
-    """Impute missing responses for CAPEX variables.
-
-    Q601 is Capex - assets under financial leasing
-    Q311 is Capex - sales of merchanted goods
-
-    Q601 is calculated only for the following sectors:
-        production and construction (acp)
-        motor trade (mt)
-        wholesale (wa)
-    Q311 is calculated only for production and construction (acp)
-    """
-    # This should "IDBR employment" according to spec, is that a different col?
-    cond = group["empment"] > 99
-
-    if sector in ["acp", "mt", "wa"]:
-        group = get_imputed_estimate(group, "Q601", "Q600", cond, adjusted=True)
-
-    if sector == "acp":
-        group = get_imputed_estimate(group, "Q311", "Q399", cond, adjusted=True)
-
-    return group
-
-
 def calc_growth_rate(
     df: pd.DataFrame,
     current_value: str,
@@ -100,9 +73,8 @@ def impute_missing_value(
     pd.DataFrame
         The input dataframe with missing values imputed where possible.
     """
-    # Calculate growth rate, then the median per group of question and imputation class
-    df = calc_growth_rate(df, current_value, prev_value)
-    df["median"] = df.groupby(["imp_class", "question"])["growth_rate"].transform("median")
+    # Calculate the median growth rate per group of question and imputation class
+    df["median"] = df.groupby(["final_imp_class", "question"])["growth_rate"].transform("median")
 
     # Adjust the median to account for zeroes if needed
     if adjusted:
@@ -111,25 +83,10 @@ def impute_missing_value(
     # Use the median to impute missing values
     df.loc[df[current_value].isna(), "imputed_value"] = df[prev_value] * df["median"]
 
-    # Count number of rows usable for imputation in each group, if less than 3 we can't impute
-    # TODO Need to change this so 3 non-NaN values of growth_rate are required to imputed; this
-    # covers both the case where there's no prev_value (since the division results in NaN) and where
-    # the prev_value = 0 (since we set these to NaN when calculating growth rates).
-    # TODO So count the number of rows in the group where growth_rate.isna() == FALSE
-    # group_count = df.groupby(["imp_class", "question"])[current_value].transform("count")
-    group_count = (
-        df.groupby(["imp_class", "question"])
-        .filter(lambda x: x > 0)[current_value]
-        .transform("count")
-    )
-
-    df.loc[group_count < 3, "imputed_value"] = None
-
     # Drop columns used for calculation unless we need them for QA
     if not keep_qa_cols:
         df = df.drop(
             columns=[
-                "growth_rate",
                 "median",
                 "adjustment_numerator",
                 "adjustment_denominator",
@@ -189,3 +146,23 @@ def get_imputed_estimate(
     df.loc[df[col1].isna(), f"{col1}_imputed_estimate"] = df[col2] * median
 
     return df
+
+
+# def storage_func() -> None:
+#     """Store old code."""
+# Count number of rows usable for imputation in each group, if less than 3 we can't impute
+# TODO Need to change this so 3 non-NaN values of growth_rate are required to imputed; this
+# covers both the case where there's no prev_value (since the division results in NaN) and where
+# the prev_value = 0 (since we set these to NaN when calculating growth rates).
+# TODO So count the number of rows in the group where growth_rate.isna() == FALSE
+# group_count = df.groupby(["imp_class", "question"])[current_value].transform("count")
+
+# df = calc_growth_rate(df, current_value, prev_value)
+
+# group_count = (
+#     df.groupby(["imp_class", "question"])
+#     .filter(lambda x: x > 0)[current_value]
+#     .transform("count")
+# )
+
+# df.loc[group_count < 3, "imputed_value"] = None
